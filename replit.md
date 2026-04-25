@@ -1,27 +1,35 @@
-# Workspace
+# EduPulse — School Management System
 
-## Overview
-
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+A full-stack school management platform built as a pnpm monorepo.
 
 ## Stack
+- **Frontend**: React + Vite + TypeScript + Tailwind + shadcn/ui + recharts (artifact: `school`)
+- **Backend**: Express + Drizzle ORM + Postgres (artifact: `api-server`)
+- **API**: OpenAPI spec → generated React Query hooks (`@workspace/api-client-react`) and zod schemas (`@workspace/api-zod`)
 
-- **Monorepo tool**: pnpm workspaces
-- **Node.js version**: 24
-- **Package manager**: pnpm
-- **TypeScript version**: 5.9
-- **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+## Roles
+- **admin** — full access (students/teachers/classes/subjects, attendance, exams, grades, timetable, fees, announcements)
+- **teacher** — class-scoped (students read, attendance, exams, grades, timetable, announcements)
+- **student** — own data only (attendance, grades, timetable, fees, announcements)
 
-## Key Commands
+## Auth
+- Session-based, cookie name `sms_session`, 30-day TTL
+- bcryptjs for password hashing
+- `requireAuth` / `requireRole` middlewares
 
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/api-server run dev` — run API server locally
+## Demo accounts
+- `admin` / `admin123`
+- `teacher1` / `teacher123`
+- `student1` / `student123`
 
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+## Theme
+- Purple primary (`262 60% 45%`), light blue accent, white surface, black accents
+- Dark mode supported
+
+## Key files
+- `lib/api-spec/openapi.yaml` — single source of truth for all endpoints
+- `lib/db/src/schema/*.ts` — Drizzle schemas
+- `artifacts/api-server/src/routes/*.ts` — Express route handlers
+- `artifacts/api-server/scripts/seed.ts` — demo data seed (run: `pnpm --filter @workspace/api-server seed`)
+- `artifacts/school/src/pages/*` — React pages
+- `artifacts/school/src/components/layout.tsx` — sidebar + role-aware nav
