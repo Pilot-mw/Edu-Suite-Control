@@ -23,6 +23,8 @@ import type {
   AttendanceSummary,
   AttendanceSummaryParams,
   AuthUser,
+  BulkImportStudentsRequest,
+  BulkImportStudentsResult,
   ClassPerformance,
   CreateAnnouncement,
   CreateClass,
@@ -778,6 +780,87 @@ export const useCreateStudent = <
   TContext
 > => {
   return useMutation(getCreateStudentMutationOptions(options));
+};
+
+export const getBulkImportStudentsUrl = () => {
+  return `/api/students/bulk-import`;
+};
+
+export const bulkImportStudents = async (
+  bulkImportStudentsRequest: BulkImportStudentsRequest,
+  options?: RequestInit,
+): Promise<BulkImportStudentsResult> => {
+  return customFetch<BulkImportStudentsResult>(getBulkImportStudentsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(bulkImportStudentsRequest),
+  });
+};
+
+export const getBulkImportStudentsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof bulkImportStudents>>,
+    TError,
+    { data: BodyType<BulkImportStudentsRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof bulkImportStudents>>,
+  TError,
+  { data: BodyType<BulkImportStudentsRequest> },
+  TContext
+> => {
+  const mutationKey = ["bulkImportStudents"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof bulkImportStudents>>,
+    { data: BodyType<BulkImportStudentsRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return bulkImportStudents(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type BulkImportStudentsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof bulkImportStudents>>
+>;
+export type BulkImportStudentsMutationBody =
+  BodyType<BulkImportStudentsRequest>;
+export type BulkImportStudentsMutationError = ErrorType<unknown>;
+
+export const useBulkImportStudents = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof bulkImportStudents>>,
+    TError,
+    { data: BodyType<BulkImportStudentsRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof bulkImportStudents>>,
+  TError,
+  { data: BodyType<BulkImportStudentsRequest> },
+  TContext
+> => {
+  return useMutation(getBulkImportStudentsMutationOptions(options));
 };
 
 export const getGetStudentUrl = (id: number) => {

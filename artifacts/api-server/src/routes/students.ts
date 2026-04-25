@@ -127,6 +127,67 @@ router.post("/", requireRole("admin"), async (req, res) => {
   res.status(201).json(serialize(s, cls[0]?.name));
 });
 
+router.post("/bulk-import", requireRole("admin"), async (req, res) => {
+  const body = req.body as {
+    rows: Array<{
+      fullName: string;
+      rollNumber: string;
+      classId: number;
+      gender: "male" | "female" | "other";
+      email?: string | null;
+      phone?: string | null;
+      guardianName?: string | null;
+      guardianPhone?: string | null;
+      address?: string | null;
+      dateOfBirth?: string | null;
+    }>;
+  };
+
+  const rows = Array.isArray(body?.rows) ? body.rows : [];
+  let imported = 0;
+  let failed = 0;
+  const errors: Array<{ row: number; message: string }> = [];
+
+  const allClasses = await db.select({ id: classesTable.id }).from(classesTable);
+  const validClassIds = new Set(allClasses.map((c) => c.id));
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const rowNum = i + 1;
+    try {
+      if (!r.fullName?.trim()) throw new Error("fullName is required");
+      if (!r.rollNumber?.trim()) throw new Error("rollNumber is required");
+      if (!Number.isFinite(r.classId)) throw new Error("classId must be a number");
+      if (!validClassIds.has(r.classId)) throw new Error(`classId ${r.classId} does not exist`);
+      if (!["male", "female", "other"].includes(r.gender)) {
+        throw new Error("gender must be male, female, or other");
+      }
+
+      await db.insert(studentsTable).values({
+        userId: null,
+        fullName: r.fullName.trim(),
+        rollNumber: r.rollNumber.trim(),
+        classId: r.classId,
+        email: r.email ?? null,
+        phone: r.phone ?? null,
+        guardianName: r.guardianName ?? null,
+        guardianPhone: r.guardianPhone ?? null,
+        address: r.address ?? null,
+        dateOfBirth: r.dateOfBirth ?? null,
+        gender: r.gender,
+        admissionDate: new Date().toISOString().slice(0, 10),
+      });
+      imported++;
+    } catch (err) {
+      failed++;
+      const message = err instanceof Error ? err.message : "Unknown error";
+      errors.push({ row: rowNum, message });
+    }
+  }
+
+  res.json({ imported, failed, errors });
+});
+
 router.get("/:id", requireAuth, async (req, res) => {
   const id = Number(req.params.id);
   const rows = await db

@@ -128,6 +128,43 @@ export interface UpdateStudent {
   status?: UpdateStudentStatus;
 }
 
+export type BulkImportStudentRowGender =
+  (typeof BulkImportStudentRowGender)[keyof typeof BulkImportStudentRowGender];
+
+export const BulkImportStudentRowGender = {
+  male: "male",
+  female: "female",
+  other: "other",
+} as const;
+
+export interface BulkImportStudentRow {
+  fullName: string;
+  rollNumber: string;
+  classId: number;
+  gender: BulkImportStudentRowGender;
+  email?: string | null;
+  phone?: string | null;
+  guardianName?: string | null;
+  guardianPhone?: string | null;
+  address?: string | null;
+  dateOfBirth?: string | null;
+}
+
+export interface BulkImportStudentsRequest {
+  rows: BulkImportStudentRow[];
+}
+
+export interface BulkImportError {
+  row: number;
+  message: string;
+}
+
+export interface BulkImportStudentsResult {
+  imported: number;
+  failed: number;
+  errors: BulkImportError[];
+}
+
 export type TeacherStatus = (typeof TeacherStatus)[keyof typeof TeacherStatus];
 
 export const TeacherStatus = {

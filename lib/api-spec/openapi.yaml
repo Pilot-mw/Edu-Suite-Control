@@ -161,6 +161,21 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Student" }
+  /students/bulk-import:
+    post:
+      operationId: bulkImportStudents
+      tags: [students]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BulkImportStudentsRequest" }
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BulkImportStudentsResult" }
   /students/{id}:
     get:
       operationId: getStudent
@@ -836,6 +851,42 @@ components:
         dateOfBirth: { type: string, nullable: true }
         gender: { type: string, enum: [male, female, other] }
         status: { type: string, enum: [active, inactive] }
+    BulkImportStudentRow:
+      type: object
+      required: [fullName, rollNumber, classId, gender]
+      properties:
+        fullName: { type: string }
+        rollNumber: { type: string }
+        classId: { type: integer }
+        gender: { type: string, enum: [male, female, other] }
+        email: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        guardianName: { type: string, nullable: true }
+        guardianPhone: { type: string, nullable: true }
+        address: { type: string, nullable: true }
+        dateOfBirth: { type: string, nullable: true }
+    BulkImportStudentsRequest:
+      type: object
+      required: [rows]
+      properties:
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/BulkImportStudentRow" }
+    BulkImportError:
+      type: object
+      required: [row, message]
+      properties:
+        row: { type: integer }
+        message: { type: string }
+    BulkImportStudentsResult:
+      type: object
+      required: [imported, failed, errors]
+      properties:
+        imported: { type: integer }
+        failed: { type: integer }
+        errors:
+          type: array
+          items: { $ref: "#/components/schemas/BulkImportError" }
 
     Teacher:
       type: object

@@ -235,6 +235,34 @@ export const CreateStudentBody = zod.object({
   password: zod.string().nullish(),
 });
 
+export const BulkImportStudentsBody = zod.object({
+  rows: zod.array(
+    zod.object({
+      fullName: zod.string(),
+      rollNumber: zod.string(),
+      classId: zod.number(),
+      gender: zod.enum(["male", "female", "other"]),
+      email: zod.string().nullish(),
+      phone: zod.string().nullish(),
+      guardianName: zod.string().nullish(),
+      guardianPhone: zod.string().nullish(),
+      address: zod.string().nullish(),
+      dateOfBirth: zod.string().nullish(),
+    }),
+  ),
+});
+
+export const BulkImportStudentsResponse = zod.object({
+  imported: zod.number(),
+  failed: zod.number(),
+  errors: zod.array(
+    zod.object({
+      row: zod.number(),
+      message: zod.string(),
+    }),
+  ),
+});
+
 export const GetStudentParams = zod.object({
   id: zod.coerce.number(),
 });
