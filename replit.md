@@ -34,3 +34,4 @@ A full-stack school management platform built as a pnpm monorepo.
 - `artifacts/school/src/pages/*` — React pages
 - `artifacts/school/src/components/layout.tsx` — sidebar + role-aware nav
 - `artifacts/school/src/components/bulk-import-students-dialog.tsx` — admin CSV bulk import (paste or upload, template download, per-row error reporting)
+- `artifacts/school/src/pages/students/index.tsx` — Export CSV button downloads currently-filtered students list (client-side CSV generation, RFC 4180 escaping)
