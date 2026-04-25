@@ -14,8 +14,8 @@ import { useQueryClient } from "@tanstack/react-query";
 
 export function ExamsPage() {
   const { data: user } = useGetCurrentUser();
-  const [classFilter, setClassFilter] = useState<string>("");
-  const { data: exams, isLoading } = useListExams(classFilter ? { classId: parseInt(classFilter) } : undefined);
+  const [classFilter, setClassFilter] = useState<string>("all");
+  const { data: exams, isLoading } = useListExams(classFilter !== "all" ? { classId: parseInt(classFilter) } : undefined);
   const { data: classes } = useListClasses();
   const { data: subjects } = useListSubjects();
   const [isOpen, setIsOpen] = useState(false);
@@ -131,7 +131,7 @@ export function ExamsPage() {
             <SelectValue placeholder="Filter by Class (All)" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Classes</SelectItem>
+            <SelectItem value="all">All Classes</SelectItem>
             {classes?.map(cls => (
               <SelectItem key={cls.id} value={cls.id.toString()}>{cls.name}</SelectItem>
             ))}

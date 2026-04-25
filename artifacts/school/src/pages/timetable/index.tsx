@@ -138,7 +138,6 @@ export function TimetablePage() {
                     <Select name="teacherId">
                       <SelectTrigger><SelectValue placeholder="Auto (Optional)" /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">Leave empty (Subject Default)</SelectItem>
                         {teachers?.map(t => <SelectItem key={t.id} value={t.id.toString()}>{t.fullName}</SelectItem>)}
                       </SelectContent>
                     </Select>
